@@ -1,0 +1,24 @@
+diff --git a/build/node.cjs b/build/node.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3edb6526808378c18568a0acebce601b50224169
+--- /dev/null
++++ b/build/node.cjs
+@@ -0,0 +1,5 @@
++// Explicit exports let Node expose named imports from the CommonJS bundle.
++const midi = require('./Midi.js');
++exports.Midi = midi.Midi;
++exports.Track = midi.Track;
++exports.Header = midi.Header;
+diff --git a/package.json b/package.json
+index 6824d5b0497cc11ffdc3459258c7d1002ab35057..e6f38fdea8d735a603307aa4918df27bb02bd95a 100644
+--- a/package.json
++++ b/package.json
+@@ -2,7 +2,7 @@
+   "name": "@tonejs/midi",
+   "version": "2.0.28",
+   "description": "Convert binary midi into JSON",
+-  "main": "build/Midi.js",
++  "main": "build/node.cjs",
+   "module": "dist/Midi.js",
+   "jsnext:main": "dist/Midi.js",
+   "types": "dist/Midi.d.ts",

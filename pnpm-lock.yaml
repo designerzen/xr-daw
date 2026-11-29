@@ -165,6 +165,9 @@ settings:
 overrides:
   three: npm:super-three@0.185.0
 
+patchedDependencies:
+  '@tonejs/midi@2.0.28': 2e37b49e658eb7dba5befe5859c8fece2d5b5da73ca7628ba2b429e49e004d98
+
 importers:
 
   .:
@@ -253,7 +256,7 @@ importers:
         version: 1.0.1
       '@tonejs/midi':
         specifier: ^2.0.28
-        version: 2.0.28
+        version: 2.0.28(patch_hash=2e37b49e658eb7dba5befe5859c8fece2d5b5da73ca7628ba2b429e49e004d98)
       abcjs:
         specifier: 6.7.3
         version: 6.7.3
@@ -3890,7 +3893,7 @@ snapshots:
     dependencies:
       '@tensorflow/tfjs': 2.8.6
       '@tensorflow/tfjs-backend-webgl': 2.8.6(@tensorflow/tfjs-core@2.8.6)
-      '@tonejs/midi': 2.0.28
+      '@tonejs/midi': 2.0.28(patch_hash=2e37b49e658eb7dba5befe5859c8fece2d5b5da73ca7628ba2b429e49e004d98)
       fft.js: 4.0.4
       ndarray-resample: 1.0.1
       protobufjs: 6.11.6
@@ -4211,7 +4214,7 @@ snapshots:
   '@spotify/basic-pitch@1.0.1':
     dependencies:
       '@tensorflow/tfjs': 3.21.0
-      '@tonejs/midi': 2.0.28
+      '@tonejs/midi': 2.0.28(patch_hash=2e37b49e658eb7dba5befe5859c8fece2d5b5da73ca7628ba2b429e49e004d98)
     transitivePeerDependencies:
       - encoding
       - seedrandom
@@ -4357,7 +4360,7 @@ snapshots:
       '@thi.ng/checks': 3.11.1
       '@thi.ng/errors': 2.6.17
 
-  '@tonejs/midi@2.0.28':
+  '@tonejs/midi@2.0.28(patch_hash=2e37b49e658eb7dba5befe5859c8fece2d5b5da73ca7628ba2b429e49e004d98)':
     dependencies:
       array-flatten: 3.0.0
       midi-file: 1.2.4

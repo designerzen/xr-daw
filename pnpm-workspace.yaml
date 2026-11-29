@@ -24,3 +24,6 @@ publicHoistPattern:
   - "@preact/*"
   - "lucide"
   - "@zappar/*"
+
+patchedDependencies:
+  '@tonejs/midi@2.0.28': patches/@tonejs__midi@2.0.28.patch
