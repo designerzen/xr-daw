@@ -6,6 +6,61 @@ Winner of **Most Innovative App at MuseHub 2024**.
 
 [Try XR DAW online](https://designerzen.github.io/xr-daw/)
 
+## Embed in another application
+
+The whole studio is available as an `<xr-daw>` web component. Build with `pnpm run build`, serve the complete `apps/web/dist` directory, and import its stable `xr-daw.js` entry. Keep the accompanying assets, audio, UI and vendor directories alongside it. The standalone website mounts this same component.
+
+```html
+<script type="module" src="/studio/xr-daw.js"></script>
+<xr-daw style="display: block; height: 800px"></xr-daw>
+```
+
+The component uses an open shadow root for its controls and styles and resizes to its container. Give it an explicit height. Keyboard shortcuts apply while focus is inside the studio. Multiple studios have separate projects, controls and audio graphs. Autosave is opt-in when embedded: add a distinct `storage-key` attribute to each persisted studio. The standalone page uses `storage-key="autosave"`, preserving existing saves.
+
+HarmonEasy/audiobus connections use the native `IAudioInput`, `IAudioOutput`, `IAudioCommand` and `InputAudioEvent` contracts:
+
+```js
+import { musicalCommand, INPUT_EVENT } from "/studio/xr-daw.js";
+
+const daw = document.querySelector("xr-daw");
+await daw.ready;
+
+// The sequencer is a chain input; the instrument is a chain output.
+const disconnectKeyboard = daw.connectInput(harmonEasyInput);
+const disconnectSynth = daw.connectOutput(harmonEasyOutput);
+
+// Or exchange native commands directly.
+daw.input.addEventListener(INPUT_EVENT, event => {
+  console.log(event.command, event.origin);
+});
+await daw.output.sendCommand(musicalCommand({
+  type: "noteOn", channel: 1, number: 60, velocity: 100,
+}));
+daw.output.noteOff(60);
+
+// Stop routing and release voices when the host no longer needs these links.
+disconnectKeyboard();
+disconnectSynth();
+```
+
+`daw.input` emits playback and audition commands, including note releases, sustain, bend and program changes, with `audioTime` in the studio's AudioContext. `daw.output` receives live commands for monitoring and supports `noteOn`, `noteOff`, `allNotesOff` and `sendCommand`. Incoming commands are not recorded or echoed onto the sequencer input. Channels use HarmonEasy's 1–16 convention, velocities use 0–127, bends use 0–16383, and programs use 0–127 in `value` (also mirrored in `number`). A returned command bearing this studio's input identity is ignored to prevent feedback. Sequencer routing has the same MIDI channel limits as MIDI export; an unsupported arrangement reports an error while local playback remains available. Outputs with only `noteOn`/`noteOff` receive timed notes; full expression requires `sendCommand`.
+
+For shared audio, configure the element before inserting it:
+
+```js
+const daw = document.createElement("xr-daw");
+daw.style.height = "800px";
+daw.audioContext = hostAudioContext;
+daw.destination = hostMixer; // Must belong to the same context.
+daw.project = savedProject;
+document.querySelector("#studio-slot").append(daw);
+await daw.ready;
+```
+
+Removing the element releases its voices, connections, workers, renderer and event listeners. A host-supplied AudioContext stays open. Reinserting it restores its in-memory project and creates a fresh `ready` promise; reconnect external routes afterward. Audio starts after a browser user gesture. Set `daw.monitor = false` to silence the studio's musical audio while continuing to dispatch sequencer commands; interaction sounds have their own controls.
+
+The host can read or replace `daw.project` (a defensive copy), call `play()`, `pause()`, `stop()`, `seek(tick)` or `open(file)`, and listen for `ready` and `xr-daw-error` events. The element also mirrors outgoing commands as bubbling, composed `inputEvent` events whose `detail` is the command, and acknowledges consumed live commands as `outputEvent`. Use one event route per connection to avoid duplicate delivery.
+
 ## Making music
 
 Start with the included song or drop a supported music file from your device. Notes encode musical data in three dimensions: horizontal position represents time, vertical position represents pitch, length represents duration, and depth represents velocity. Louder notes extend farther from a shared rear plane, so you can compare their dynamics spatially.

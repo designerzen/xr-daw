@@ -10,7 +10,10 @@ export default async function run({ frame, page }) {
       timeout: 60000,
     });
     await frame.waitForFunction(
-      () => document.querySelector("#status")?.textContent.includes("Ready"),
+      () =>
+        (document.querySelector("xr-daw")?.shadowRoot ?? document)
+          .querySelector("#status")
+          ?.textContent.includes("Ready"),
       null,
       { timeout: 60000 },
     );
@@ -55,13 +58,13 @@ export default async function run({ frame, page }) {
           );
           const until = performance.now() + 10000;
           while (
-            !document
+            !(document.querySelector("xr-daw")?.shadowRoot ?? document)
               .querySelector("#project-summary")
               ?.textContent.includes(`format-${id} ·`)
           ) {
             if (performance.now() > until)
               throw new Error(
-                `Drop failed: ${document.querySelector("#status")?.textContent}`,
+                `Drop failed: ${(document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector("#status")?.textContent}`,
               );
             await new Promise((resolve) => setTimeout(resolve, 20));
           }

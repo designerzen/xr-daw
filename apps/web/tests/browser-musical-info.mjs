@@ -11,7 +11,10 @@ export default async function run({ frame, page }) {
     timeout: 60000,
   });
   await frame.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Ready"),
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        ?.textContent.includes("Ready"),
     null,
     { timeout: 60000 },
   );
@@ -52,15 +55,13 @@ export default async function run({ frame, page }) {
     ],
     programChanges: [{ trackId: "keys", tick: 480, program: 32 }],
   };
-  await frame
-    .locator("#open")
-    .setInputFiles({
-      name: "information.xrdaw.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(project)),
-    });
+  await frame.locator("#open").setInputFiles({
+    name: "information.xrdaw.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
   await frame.waitForFunction(() =>
-    document
+    (document.querySelector("xr-daw")?.shadowRoot ?? document)
       .querySelector("#project-summary")
       .textContent.startsWith("Musical information"),
   );
@@ -85,7 +86,10 @@ export default async function run({ frame, page }) {
   await frame.locator("#meter-denominator").selectOption("8");
   await frame.locator("#set-meter").click();
   await frame.waitForFunction(
-    () => document.querySelector("#meter-label").textContent === "7/8",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#meter-label",
+      ).textContent === "7/8",
   );
   // The spatial control uses the same model, then desktop undo restores the imported/edit history.
   await frame.evaluate(() =>
@@ -95,7 +99,10 @@ export default async function run({ frame, page }) {
       .dispatchEvent({ type: "click" }),
   );
   await frame.waitForFunction(
-    () => document.querySelector("#meter-label").textContent === "4/4",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#meter-label",
+      ).textContent === "4/4",
   );
   await frame.locator("#undo").click();
   assert.equal(await frame.locator("#meter-label").textContent(), "7/8");

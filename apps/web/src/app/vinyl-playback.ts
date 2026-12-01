@@ -1,3 +1,4 @@
+import { assetUrl } from "./asset-url";
 export type VinylCondition = "clean" | "worn" | "damaged";
 interface VinylMessage {
   type: string;
@@ -87,7 +88,7 @@ export class VinylPlayback {
   };
   private initialize() {
     return (this.initializing ??= (async () => {
-      const base = new URL(import.meta.env.BASE_URL, location.href);
+      const base = new URL(assetUrl(""));
       await this.context.audioWorklet.addModule(
         new URL("audio/vinyl-waveform.worklet.js", base),
       );

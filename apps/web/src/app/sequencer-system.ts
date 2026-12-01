@@ -33,8 +33,9 @@ import { OUTPUT_MODES } from "./output-history";
 import { barAt, tickAtBar } from "./meter";
 import {
   actionCue,
-  interactionFeedback as feedback,
+  interactionFeedback,
   type FeedbackCue,
+  type InteractionFeedback,
 } from "./interaction-feedback";
 
 const LEFT = -1.6;
@@ -73,7 +74,10 @@ function label(text: string, x: number, y: number, width = 0.4) {
 }
 
 /** IWSDK owns pointer/grab tracking; only committed musical edits enter history. */
-export function sequencerSystem(session: Session) {
+export function sequencerSystem(
+  session: Session,
+  feedback: InteractionFeedback = interactionFeedback,
+) {
   return class SequencerSystem extends createSystem({
     notes: { required: [NoteView] },
   }) {

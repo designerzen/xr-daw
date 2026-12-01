@@ -88,7 +88,7 @@ export function installInteractionSounds(
     if (!target || target.contains(event.relatedTarget as Node | null)) return;
     feedback.play("hover", "up");
   });
-  listen(document, "keydown", (event) => {
+  listen(root, "keydown", (event) => {
     pointerModality = false;
     const target = control(event.target, root);
     if (
@@ -103,7 +103,7 @@ export function installInteractionSounds(
     gestures.set(target, performance.now());
     feedback.play(cue);
   });
-  listen(document, "keyup", (event) => {
+  listen(root, "keyup", (event) => {
     const held = keyboard.get(event.code);
     if (!held) return;
     keyboard.delete(event.code);

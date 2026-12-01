@@ -6,7 +6,10 @@ export default async function run({ frame, page }) {
     timeout: 60000,
   });
   await frame.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Ready"),
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        ?.textContent.includes("Ready"),
     null,
     { timeout: 60000 },
   );
@@ -32,13 +35,17 @@ export default async function run({ frame, page }) {
   });
   await frame.waitForFunction(
     () =>
-      document.querySelector("#project-name").textContent ===
-      "Full song navigation",
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#project-name",
+      ).textContent === "Full song navigation",
   );
   assert.equal(await frame.locator("#next").isVisible(), true);
   await frame.locator("#next").click();
   await frame.waitForFunction(
-    () => document.querySelector("#timeline-range").textContent === "5–8 / 24",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#timeline-range",
+      ).textContent === "5–8 / 24",
   );
   await frame.locator("#timeline-page").evaluate((input) => {
     input.value = "5";
@@ -75,7 +82,10 @@ export default async function run({ frame, page }) {
   await frame.locator("#follow").click();
   await frame.locator("#play").click();
   await frame.waitForFunction(
-    () => document.querySelector("#timeline-page").value === "1",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#timeline-page",
+      ).value === "1",
     null,
     { timeout: 12000 },
   );

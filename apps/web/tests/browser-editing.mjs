@@ -9,7 +9,10 @@ export default async function run({ frame, page }) {
     timeout: 60000,
   });
   await frame.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Ready"),
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        ?.textContent.includes("Ready"),
     null,
     { timeout: 60000 },
   );
@@ -36,7 +39,7 @@ export default async function run({ frame, page }) {
   const notes = (count) =>
     frame.waitForFunction(
       (count) =>
-        document
+        (document.querySelector("xr-daw")?.shadowRoot ?? document)
           .querySelector("#project-summary")
           .textContent.includes(`Editing · ${count} notes`),
       count,
@@ -87,7 +90,10 @@ export default async function run({ frame, page }) {
   await canvas.click({ position: drawAt });
   await notes(3);
   const drawn = await frame.evaluate(
-    () => document.querySelector("#selection").textContent,
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#selection",
+      ).textContent,
   );
   assert.match(drawn, /MIDI 60 · 3\.00 beats · 1\.00 long/);
 
@@ -99,7 +105,10 @@ export default async function run({ frame, page }) {
     modifiers: ["Control"],
   });
   await frame.waitForFunction(
-    () => document.querySelector("#note-label").textContent === "2 notes",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#note-label",
+      ).textContent === "2 notes",
   );
   await page.keyboard.press("Control+d");
   await notes(5);
@@ -113,7 +122,10 @@ export default async function run({ frame, page }) {
   const empty = await screen("edit-0", 0, 0.9);
   await canvas.click({ position: empty });
   await frame.waitForFunction(
-    () => document.querySelector("#note-inspector").hidden,
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#note-inspector",
+      ).hidden,
   );
 
   // Erase removes a note on click; undo brings it back.

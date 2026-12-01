@@ -1,3 +1,4 @@
+import { AudioEnvironment } from "./audio-environment";
 import { scratchRate, type WaveAnalysis } from "./spectrum";
 import { VinylPlayback, type VinylCondition } from "./vinyl-playback";
 import { OutputAnalysis } from "./output-analysis";
@@ -74,15 +75,20 @@ export class ClipPlayer {
       );
   }
 
+  constructor(
+    private environment = new AudioEnvironment(),
+    private ownsEnvironment = true,
+  ) {}
+  private stateChanged = () => {
+    if (this.context?.state === "suspended") this.pause();
+  };
   private ensureContext() {
     if (!this.context) {
-      this.context = new AudioContext({ latencyHint: "interactive" });
+      this.context = this.environment.audioContext;
       this.master = this.context.createGain();
       this.master.gain.value = this.silent ? 0 : this.level;
-      this.master.connect(this.context.destination);
-      this.context.onstatechange = () => {
-        if (this.context?.state === "suspended") this.pause();
-      };
+      this.master.connect(this.environment.output);
+      this.context.addEventListener?.("statechange", this.stateChanged);
     }
     return this.context;
   }
@@ -329,6 +335,8 @@ export class ClipPlayer {
     this.cancelDecode();
     this.vinyl?.dispose();
     this.analysis?.dispose();
-    void this.context?.close();
+    this.context?.removeEventListener?.("statechange", this.stateChanged);
+    this.master?.disconnect();
+    if (this.ownsEnvironment) this.environment.dispose();
   }
 }

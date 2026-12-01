@@ -11,7 +11,10 @@ export default async function run({ frame, page }) {
     timeout: 60000,
   });
   await frame.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Ready"),
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        ?.textContent.includes("Ready"),
     null,
     { timeout: 60000 },
   );
@@ -47,7 +50,7 @@ export default async function run({ frame, page }) {
   });
   await frame.waitForFunction(
     () =>
-      document
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
         .querySelector("#project-summary")
         .textContent.includes("8192 circles"),
     null,
@@ -57,7 +60,10 @@ export default async function run({ frame, page }) {
   assert.equal(await frame.locator("#track").isVisible(), false);
   assert.equal(await frame.locator("#tempo").isVisible(), false);
   await frame.waitForFunction(
-    () => !document.querySelector("#vinyl-enabled").disabled,
+    () =>
+      !(document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#vinyl-enabled",
+      ).disabled,
     null,
     { timeout: 60000 },
   );
@@ -114,7 +120,10 @@ export default async function run({ frame, page }) {
   await frame.locator("#edit-menu > summary").click();
   await frame.locator("#vinyl-condition").selectOption("damaged");
   await frame.waitForFunction(
-    () => !document.querySelector("#vinyl-enabled").disabled,
+    () =>
+      !(document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#vinyl-enabled",
+      ).disabled,
   );
   assert.equal(await frame.locator("#vinyl-condition").inputValue(), "damaged");
   await frame.locator("#project-menu > summary").click();
@@ -132,7 +141,10 @@ export default async function run({ frame, page }) {
   );
   await frame.locator("#vinyl-enabled").uncheck();
   await frame.waitForFunction(
-    () => !document.querySelector("#vinyl-enabled").disabled,
+    () =>
+      !(document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#vinyl-enabled",
+      ).disabled,
   );
   assert.equal(await frame.locator("#vinyl-enabled").isChecked(), false);
   page.off("pageerror", onError);

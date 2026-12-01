@@ -7,7 +7,10 @@ export default async function run({ frame, page }) {
     timeout: 60000,
   });
   await frame.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Ready"),
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        ?.textContent.includes("Ready"),
     null,
     { timeout: 60000 },
   );
@@ -61,7 +64,10 @@ export default async function run({ frame, page }) {
     buffer: Buffer.from(JSON.stringify(project)),
   });
   await frame.waitForFunction(
-    () => document.querySelector("#project-name").textContent === "Camera fit",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#project-name",
+      ).textContent === "Camera fit",
   );
   assert.equal(await frame.locator("#track").inputValue(), "*");
   const hasNote = (id) =>
@@ -122,10 +128,12 @@ export default async function run({ frame, page }) {
         parallel: !!world.camera.userData.parallelProjection,
         board: rect(board),
         note: rect(world.scene.getObjectByName(id)),
-        transport: document.querySelector(".transport").getBoundingClientRect()
-          .top,
-        tools: document.querySelector(".scene-tools").getBoundingClientRect()
-          .left,
+        transport: (document.querySelector("xr-daw")?.shadowRoot ?? document)
+          .querySelector(".transport")
+          .getBoundingClientRect().top,
+        tools: (document.querySelector("xr-daw")?.shadowRoot ?? document)
+          .querySelector(".scene-tools")
+          .getBoundingClientRect().left,
         width: canvas.width,
       };
     }, id);
@@ -157,7 +165,9 @@ export default async function run({ frame, page }) {
       (m.note.top + m.note.bottom) / 2,
     );
     await frame.waitForFunction(() =>
-      document.querySelector("#selection").textContent.startsWith("MIDI 84"),
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#selection")
+        .textContent.startsWith("MIDI 84"),
     );
   }
   // Panning and zooming a parallel view moves the frame, and Reset refits it.

@@ -10,12 +10,15 @@ async function database(): Promise<IDBDatabase> {
     request.onerror = () => reject(request.error);
   });
 }
-export async function saveProject(project: Project): Promise<void> {
+export async function saveProject(
+  project: Project,
+  key = "autosave",
+): Promise<void> {
   const db = await database();
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction("projects", "readwrite");
-      transaction.objectStore("projects").put(project, "autosave");
+      transaction.objectStore("projects").put(project, key);
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () =>
@@ -25,14 +28,16 @@ export async function saveProject(project: Project): Promise<void> {
     db.close();
   }
 }
-export async function restoreProject(): Promise<Project | null> {
+export async function restoreProject(
+  key = "autosave",
+): Promise<Project | null> {
   const db = await database();
   try {
     return await new Promise((resolve, reject) => {
       const request = db
         .transaction("projects")
         .objectStore("projects")
-        .get("autosave");
+        .get(key);
       request.onsuccess = () => {
         try {
           resolve(request.result ? validateProject(request.result) : null);

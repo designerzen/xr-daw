@@ -2,6 +2,10 @@
 
 The application workspace is `apps/web` (`@xr-daw/web`). Root pnpm commands use Turborepo to run its tasks, filtered to the app. `turbo.json` declares dependencies, environment variables, and cached outputs. The production build is `apps/web/dist`.
 
+`component.ts` registers `<xr-daw>` and exposes stable HarmonEasy input/output adapters. `app.ts` mounts one studio inside its shadow root and owns a cleanup stack and AbortSignal for listeners and startup cancellation. `main.ts` only starts the standalone integration. `AudioEnvironment` shares a studio's context and output bus between sequencer, clip playback and live input monitoring, while preserving host ownership of supplied contexts. `harmoneasy.ts` bridges native command events without echoing incoming commands. `command-playback.ts` uses the native MIDI channel allocation, schedules a bounded lookahead queue, and chases controllers and pedal-held notes when seeking or looping.
+
+The build emits a stable `xr-daw.js` ES module with named public exports alongside the standalone entry. `asset-url.ts` is deliberately emitted as its own chunk under `assets/`; its URLs resolve against the distribution root, independently of the embedding page's URL. Public audio workers, demo MIDI and spatial UI assets retain their relative directory structure. Keep the entire distribution together when deploying it under a nested path.
+
 Interaction audio uses the pinned Button Synth source under `src/vendor/button-synth`; preserve its upstream files and notices when updating it. `interaction-feedback.ts` owns cue choices, rate limits and device preferences, and `interaction-sounds.ts` delegates desktop control events. Spatial editing, navigation and waveform systems trigger the same service. Its lazy AudioContext is separate from musical playback and analysis. `test:feedback` exercises real pointer/keyboard and spatial menu activation, renders every cue and compares music exports with feedback active. Notices are also copied into `public/vendor/button-synth` for distribution.
 
 ## Library packages
@@ -40,6 +44,8 @@ pnpm run test:scroll
 pnpm run test:editing
 pnpm run test:composition
 pnpm run test:feedback
+pnpm run test:component
+pnpm run test:component-build
 pnpm run test:musical-info
 pnpm run test:media
 pnpm run test:formats
@@ -52,6 +58,8 @@ ppnpm run dev:down
 ```
 
 The desktop smoke test checks note dragging, editing, playback, project downloads, autosave, MIDI import, and WAV export. Artifacts are written to `apps/web/artifacts` and are ignored by Git.
+
+The component test mounts two studios, checks isolated state and sizing, native input/output command exchange, feedback prevention and detach/reconnect with a shared context. Run `pnpm run build` before `test:component-build`; that test serves the distribution through browser request interception at a nested path on a separate host page and checks public exports, shadow styles, worklet playback and demo asset loading. Browser DOM evaluation enters the component's shadow root explicitly; Playwright locators already pierce it.
 
 The navigation test reaches the final section of a 24-bar fixture, follows playback across a page boundary, and exercises mouse orbit/pan/zoom and native touchscreen orbit/pan/pinch through Chromium's touch input.
 

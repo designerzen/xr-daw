@@ -20,7 +20,10 @@ import {
   Vector3,
 } from "@iwsdk/core";
 import type { PointerEvent as SpatialPointerEvent } from "@pmndrs/pointer-events";
-import { interactionFeedback as feedback } from "./interaction-feedback";
+import {
+  interactionFeedback,
+  type InteractionFeedback,
+} from "./interaction-feedback";
 import type { AudioClip } from "./clip-player";
 import { Session } from "./session";
 import { waveformTime } from "./spectrum";
@@ -42,7 +45,10 @@ function textLabel(text: string, x: number, y: number, width: number) {
   return sprite;
 }
 
-export function waveformSystem(session: Session) {
+export function waveformSystem(
+  session: Session,
+  feedback: InteractionFeedback = interactionFeedback,
+) {
   return class WaveformSystem extends createSystem({}) {
     private root = new Group();
     private rootEntity!: Entity;

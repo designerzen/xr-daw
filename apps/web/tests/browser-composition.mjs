@@ -10,7 +10,10 @@ export default async function run({ frame, page }) {
     timeout: 60000,
   });
   await frame.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Ready"),
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        ?.textContent.includes("Ready"),
     null,
     { timeout: 60000 },
   );
@@ -42,15 +45,13 @@ export default async function run({ frame, page }) {
       },
     ],
   };
-  await frame
-    .locator("#open")
-    .setInputFiles({
-      name: "composition.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(project)),
-    });
+  await frame.locator("#open").setInputFiles({
+    name: "composition.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
   await frame.waitForFunction(() =>
-    document
+    (document.querySelector("xr-daw")?.shadowRoot ?? document)
       .querySelector("#project-summary")
       .textContent.startsWith("Composition controls"),
   );

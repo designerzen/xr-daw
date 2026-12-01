@@ -8,7 +8,9 @@ export default async function run({ frame }) {
   await frame.waitForFunction(
     () =>
       !window.FRAMEWORK_MCP_RUNTIME.world.session &&
-      !document.querySelector("#controls").classList.contains("immersive"),
+      !(document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#controls")
+        .classList.contains("immersive"),
   );
   const project = {
     version: 1,
@@ -32,7 +34,9 @@ export default async function run({ frame }) {
   });
   await frame.waitForFunction(
     () =>
-      document.querySelector("#project-name").textContent === "XR navigation",
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#project-name",
+      ).textContent === "XR navigation",
   );
   await frame.locator("#timeline-span").selectOption("4");
   await frame.locator("#camera-in").click();
@@ -65,13 +69,18 @@ export default async function run({ frame }) {
     panel.requireElementById("next").dispatchEvent({ type: "click" });
   });
   await frame.waitForFunction(
-    () => document.querySelector("#timeline-range").textContent === "5–8 / 9",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#timeline-range",
+      ).textContent === "5–8 / 9",
   );
   await frame.evaluate(() => window.FRAMEWORK_MCP_RUNTIME.world.exitXR());
   await frame.waitForFunction(
     () =>
       !window.FRAMEWORK_MCP_RUNTIME.world.session &&
-      !document.querySelector("#controls").classList.contains("immersive"),
+      !(document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#controls")
+        .classList.contains("immersive"),
   );
   const restored = await frame.evaluate(() =>
     window.FRAMEWORK_MCP_RUNTIME.world.camera.position.toArray(),

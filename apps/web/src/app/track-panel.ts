@@ -97,7 +97,10 @@ export class TrackPanel {
         .querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-field]")
         .forEach((input) => {
           const field = input.dataset.field;
-          if (document.activeElement !== input)
+          if (
+            (this.root.getRootNode() as Document | ShadowRoot).activeElement !==
+            input
+          )
             input.value = String(
               field === "name"
                 ? track.name

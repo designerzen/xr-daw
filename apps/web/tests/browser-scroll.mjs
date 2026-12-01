@@ -7,7 +7,10 @@ export default async function run({ frame, page }) {
     timeout: 60000,
   });
   await frame.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Ready"),
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        ?.textContent.includes("Ready"),
     null,
     { timeout: 60000 },
   );
@@ -32,7 +35,10 @@ export default async function run({ frame, page }) {
     buffer: Buffer.from(JSON.stringify(project)),
   });
   await frame.waitForFunction(
-    () => document.querySelector("#project-name").textContent === "Scrolling",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#project-name",
+      ).textContent === "Scrolling",
   );
   await frame.locator("#timeline-span").selectOption("4");
   await frame.locator("#timeline-scroll").click();
@@ -59,8 +65,14 @@ export default async function run({ frame, page }) {
       return {
         playheadX: playhead.position.x,
         stripX: strip.position.x,
-        slider: Number(document.querySelector("#timeline-page").value),
-        range: document.querySelector("#timeline-range").textContent,
+        slider: Number(
+          (
+            document.querySelector("xr-daw")?.shadowRoot ?? document
+          ).querySelector("#timeline-page").value,
+        ),
+        range: (
+          document.querySelector("xr-daw")?.shadowRoot ?? document
+        ).querySelector("#timeline-range").textContent,
       };
     });
   await frame.locator("#play").click();
@@ -84,7 +96,10 @@ export default async function run({ frame, page }) {
     slider.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await frame.waitForFunction(
-    () => document.querySelector("#timeline-range").textContent === "21 / 24",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#timeline-range",
+      ).textContent === "21 / 24",
   );
   await page.waitForTimeout(150);
   const scrubbed = await sample();
@@ -106,7 +121,9 @@ export default async function run({ frame, page }) {
   await frame.locator("#timeline-scroll").click();
   await frame.waitForFunction(
     () =>
-      document.querySelector("#timeline-range").textContent === "21–24 / 24",
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#timeline-range",
+      ).textContent === "21–24 / 24",
   );
   return { centred: true, moving: true, scrub: true, backToPages: true };
 }

@@ -46,7 +46,10 @@ export default async function run({ frame, page, workspaceRoot }) {
     timeout: 60000,
   });
   await frame.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Ready"),
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        ?.textContent.includes("Ready"),
     null,
     { timeout: 60000 },
   );
@@ -93,7 +96,7 @@ export default async function run({ frame, page, workspaceRoot }) {
     "audio/midi",
   );
   await frame.waitForFunction(() =>
-    document
+    (document.querySelector("xr-daw")?.shadowRoot ?? document)
       .querySelector("#project-summary")
       .textContent.startsWith("Dropped"),
   );
@@ -101,7 +104,7 @@ export default async function run({ frame, page, workspaceRoot }) {
   await drop(wavFile(), "Spectrum stereo.wav", "audio/wav");
   await frame.waitForFunction(
     () =>
-      document
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
         .querySelector("#project-summary")
         .textContent.includes("8192 circles"),
     null,
@@ -172,7 +175,9 @@ export default async function run({ frame, page, workspaceRoot }) {
   );
   await frame.waitForFunction(
     () =>
-      document.querySelector("#play").getAttribute("aria-label") === "Pause",
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#play")
+        .getAttribute("aria-label") === "Pause",
   );
   const ringPoint = await frame.evaluate(() => {
     const world = window.FRAMEWORK_MCP_RUNTIME.world;
@@ -260,7 +265,9 @@ export default async function run({ frame, page, workspaceRoot }) {
   await cdp.detach();
   await frame.locator("#stop").click();
   await frame.waitForFunction(() =>
-    document.querySelector("#position").textContent.startsWith("0.00s"),
+    (document.querySelector("xr-daw")?.shadowRoot ?? document)
+      .querySelector("#position")
+      .textContent.startsWith("0.00s"),
   );
   await frame.locator("#view-notes").click();
   assert.equal(
@@ -277,8 +284,12 @@ export default async function run({ frame, page, workspaceRoot }) {
   await drop(Buffer.from("not an audio file"), "broken.wav", "audio/wav");
   await frame.waitForFunction(
     () =>
-      document.querySelector("#status").classList.contains("visible") &&
-      !document.querySelector("#status").textContent.includes("Decoding"),
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        .classList.contains("visible") &&
+      !(document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        .textContent.includes("Decoding"),
   );
   assert.equal(
     await frame.locator("#project-name").textContent(),
@@ -292,7 +303,9 @@ export default async function run({ frame, page, workspaceRoot }) {
   });
   await frame.waitForFunction(
     () =>
-      document.querySelector("#project-name").textContent === "Uploaded.wave",
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#project-name",
+      ).textContent === "Uploaded.wave",
     null,
     { timeout: 60000 },
   );

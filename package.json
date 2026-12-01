@@ -26,6 +26,8 @@
     "test:editing": "pnpm --filter @xr-daw/web run test:editing",
     "test:composition": "pnpm --filter @xr-daw/web run test:composition",
     "test:feedback": "pnpm --filter @xr-daw/web run test:feedback",
+    "test:component-build": "pnpm --filter @xr-daw/web run test:component-build",
+    "test:component": "pnpm --filter @xr-daw/web run test:component",
     "test:musical-info": "pnpm --filter @xr-daw/web run test:musical-info",
     "test:media": "pnpm --filter @xr-daw/web run test:media",
     "test:formats": "pnpm --filter @xr-daw/web run test:formats",

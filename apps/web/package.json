@@ -20,6 +20,8 @@
     "test:editing": "iwsdk browser run tests/browser-editing.mjs --timeout 110000",
     "test:composition": "iwsdk browser run tests/browser-composition.mjs --timeout 110000",
     "test:feedback": "iwsdk browser run tests/browser-feedback.mjs --timeout 110000",
+    "test:component-build": "iwsdk browser run tests/browser-component-build.mjs --timeout 110000",
+    "test:component": "iwsdk browser run tests/browser-component.mjs --timeout 110000",
     "test:musical-info": "iwsdk browser run tests/browser-musical-info.mjs --timeout 110000",
     "test:media": "iwsdk browser run tests/browser-media.mjs --timeout 110000",
     "test:formats": "iwsdk browser run tests/browser-formats.mjs --timeout 110000",

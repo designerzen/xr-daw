@@ -217,7 +217,7 @@ export async function exportRiffMidi(project: Project): Promise<Blob> {
 }
 
 /** Independent melodic parts use independent channels, never wrap into percussion channel 10. */
-export function exportMidi(input: Project): Blob {
+export function projectMidi(input: Project) {
   const project = validateProject(input);
   if (!Number.isInteger(project.ppq))
     throw new Error(
@@ -399,19 +399,18 @@ export function exportMidi(input: Project): Blob {
     if (!lanes.length) addLane();
     tracks.push(ordered(events));
   }
-  return new Blob(
-    [
-      Uint8Array.from(
-        writeMidi({
-          header: {
-            format: 1,
-            numTracks: tracks.length,
-            ticksPerBeat: project.ppq,
-          },
-          tracks,
-        }),
-      ).buffer,
-    ],
-    { type: "audio/midi" },
-  );
+  return {
+    header: {
+      format: 1 as const,
+      numTracks: tracks.length,
+      ticksPerBeat: project.ppq,
+    },
+    tracks,
+  };
+}
+
+export function exportMidi(project: Project): Blob {
+  return new Blob([Uint8Array.from(writeMidi(projectMidi(project))).buffer], {
+    type: "audio/midi",
+  });
 }

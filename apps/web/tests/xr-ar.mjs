@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 // AR shares the VR scene, but the real room replaces the studio backdrop and floor.
 export default async function run({ frame }) {
   await frame.waitForFunction(
-    () => document.querySelector("#enter-ar")?.hidden === false,
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#enter-ar",
+      )?.hidden === false,
     null,
     { timeout: 60000 },
   );
@@ -28,8 +31,12 @@ export default async function run({ frame }) {
         background: world.scene.background !== null,
         floor: floor.visible,
         panel: world.requireSceneObject("transport").visible,
-        ar: document.querySelector("#enter-ar").textContent,
-        vrHidden: document.querySelector("#enter-vr").hidden,
+        ar: (
+          document.querySelector("xr-daw")?.shadowRoot ?? document
+        ).querySelector("#enter-ar").textContent,
+        vrHidden: (
+          document.querySelector("xr-daw")?.shadowRoot ?? document
+        ).querySelector("#enter-vr").hidden,
       };
     });
   assert.deepEqual(await state(), {

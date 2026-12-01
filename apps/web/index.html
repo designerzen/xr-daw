@@ -59,7 +59,7 @@
             return;
           }
           function show() {
-            var root = document.getElementById("controls");
+            var root = document.querySelector("xr-daw");
             if (!root) return;
             root.innerHTML =
               '<div class="boot" role="alert"><p>XR DAW could not load (' +
@@ -103,10 +103,7 @@
     </script>
   </head>
   <body>
-    <div id="scene-container"></div>
-    <main id="controls" aria-label="Sequencer controls">
-      <div class="boot"><p>Loading studio…</p></div>
-    </main>
+    <xr-daw storage-key="autosave" style="height: 100dvh"></xr-daw>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>

@@ -9,7 +9,10 @@ export default async function run({ frame, page }) {
     timeout: 60000,
   });
   await frame.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Ready"),
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#status")
+        ?.textContent.includes("Ready"),
     null,
     { timeout: 60000 },
   );
@@ -30,23 +33,25 @@ export default async function run({ frame, page }) {
       },
     ],
   };
-  await frame
-    .locator("#open")
-    .setInputFiles({
-      name: "feedback.xrdaw.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(project)),
-    });
+  await frame.locator("#open").setInputFiles({
+    name: "feedback.xrdaw.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
   await frame.waitForFunction(() =>
-    document
+    (document.querySelector("xr-daw")?.shadowRoot ?? document)
       .querySelector("#project-summary")
       .textContent.startsWith("Feedback test"),
   );
   await frame.evaluate(async () => {
     const { ButtonSynth } = await import("/src/vendor/button-synth/synth.ts");
-    const { interactionFeedback } =
-      await import("/src/app/interaction-feedback.ts");
-    interactionFeedback.configure({ muted: false, volume: 0.7 });
+    const root = document.querySelector("xr-daw").shadowRoot;
+    const enabled = root.querySelector("#feedback-enabled");
+    enabled.checked = true;
+    enabled.dispatchEvent(new Event("change"));
+    const volume = root.querySelector("#feedback-volume");
+    volume.value = "0.7";
+    volume.dispatchEvent(new Event("input"));
     window.__feedbackCalls = [];
     window.__feedbackOriginal = ButtonSynth.prototype.trigger;
     ButtonSynth.prototype.trigger = async function (
@@ -77,11 +82,16 @@ export default async function run({ frame, page }) {
   await frame.locator("#play").click();
   await frame.waitForFunction(
     () =>
-      document.querySelector("#play").getAttribute("aria-label") === "Pause",
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#play")
+        .getAttribute("aria-label") === "Pause",
   );
   await frame.locator("#play").click();
   await frame.waitForFunction(
-    () => document.querySelector("#play").getAttribute("aria-label") === "Play",
+    () =>
+      (document.querySelector("xr-daw")?.shadowRoot ?? document)
+        .querySelector("#play")
+        .getAttribute("aria-label") === "Play",
   );
   await frame.locator("#stop").click();
   const transport = await calls();
@@ -143,15 +153,13 @@ export default async function run({ frame, page }) {
   await canvas.focus();
   await page.keyboard.press("b");
   await page.keyboard.press("v");
-  await frame
-    .locator("#open")
-    .setInputFiles({
-      name: "invalid.xrdaw.json",
-      mimeType: "application/json",
-      buffer: Buffer.from('{"version":99}'),
-    });
+  await frame.locator("#open").setInputFiles({
+    name: "invalid.xrdaw.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"version":99}'),
+  });
   await frame.waitForFunction(() =>
-    document
+    (document.querySelector("xr-daw")?.shadowRoot ?? document)
       .querySelector("#status")
       .textContent.toLowerCase()
       .includes("invalid"),

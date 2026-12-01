@@ -1,3 +1,4 @@
+import { AudioEnvironment, type AudioOptions } from "./audio-environment";
 import { AudioEngine } from "./audio";
 import { ClipPlayer, type AudioClip } from "./clip-player";
 import { OUTPUT_MODES, type OutputMode } from "./output-history";
@@ -23,8 +24,9 @@ export type GridDivision = (typeof GRID_DIVISIONS)[number];
 
 export class Session {
   readonly store: ProjectStore;
-  readonly audio = new AudioEngine();
-  readonly clipPlayer = new ClipPlayer();
+  readonly environment: AudioEnvironment;
+  readonly audio: AudioEngine;
+  readonly clipPlayer: ClipPlayer;
   pageTick = 0;
   followPlayback = true;
   viewSpan: 4 | 16 | "song" = 4;
@@ -78,7 +80,10 @@ export class Session {
   private unsubscribe: () => void;
   onError: (error: unknown) => void = console.error;
 
-  constructor(project: Project) {
+  constructor(project: Project, options: AudioOptions = {}) {
+    this.environment = new AudioEnvironment(options);
+    this.audio = new AudioEngine(this.environment, false);
+    this.clipPlayer = new ClipPlayer(this.environment, false);
     this.store = new ProjectStore(project);
     this.drawLength = this.store.project.ppq;
     this.trackId = project.tracks[0]?.id ?? "";
@@ -644,6 +649,7 @@ export class Session {
     this.unsubscribe();
     this.audio.dispose();
     this.clipPlayer.dispose();
+    this.environment.dispose();
     this.listeners.clear();
   }
 }

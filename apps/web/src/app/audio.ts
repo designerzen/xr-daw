@@ -1,3 +1,14 @@
+import type { IAudioCommand } from "audiobus/commands/audio-command-interface.ts";
+import { musicalCommand } from "audiobus/io/event-clip.ts";
+import {
+  NOTE_ON,
+  NOTE_OFF,
+  PROGRAM_CHANGE,
+  PITCH_BEND,
+  PLAYBACK_STOP,
+} from "audiobus/commands/commands.ts";
+import { CommandPlayback } from "./command-playback";
+import { AudioEnvironment } from "./audio-environment";
 import { Timer, TIMER_TYPE_AUDIO_WORKLET } from "netronome";
 import { ProjectInstrument } from "./instrument";
 import { OutputAnalysis } from "./output-analysis";
@@ -51,28 +62,38 @@ export class AudioEngine {
   private clickCursor = 0;
   private clickCycle = 0;
   private clickVoices = new Set<OscillatorNode>();
+  onCommand?: (command: IAudioCommand) => void;
+  onCommandError?: (error: unknown) => void;
+  private commandPlayback?: CommandPlayback;
   playing = false;
   loop = false;
   metronome = false;
   countIn = false;
 
+  constructor(
+    readonly environment = new AudioEnvironment(),
+    private ownsEnvironment = true,
+  ) {}
+
   async unlock() {
     if (!this.context) {
-      this.context = new AudioContext({ latencyHint: "interactive" });
+      this.context = this.environment.audioContext;
       this.master = this.context.createGain();
       this.master.gain.value = 0.75;
       const limiter = this.context.createDynamicsCompressor();
       limiter.threshold.value = -6;
       limiter.ratio.value = 12;
-      this.master.connect(limiter).connect(this.context.destination);
+      this.master.connect(limiter).connect(this.environment.output);
       this.output = limiter;
       this.instrument = new ProjectInstrument(this.context, this.master);
-      this.context.onstatechange = () => {
-        if (this.context?.state === "suspended" && this.playing) this.pause();
-      };
+      this.context.addEventListener?.("statechange", this.stateChanged);
     }
     await this.context.resume();
   }
+
+  private stateChanged = () => {
+    if (this.context?.state === "suspended" && this.playing) this.pause();
+  };
 
   get positionSeconds() {
     if (!this.playing || !this.context) return this.offset;
@@ -153,6 +174,21 @@ export class AudioEngine {
     this.clickCycle = 0;
     this.cursor = 0;
     this.scheduledCycle = 0;
+    if (this.onCommand) {
+      try {
+        this.commandPlayback = new CommandPlayback(
+          project,
+          secondsToTick(project, this.regionStart),
+          secondsToTick(project, this.regionEnd),
+          startTick,
+          this.origin,
+          this.loop,
+          (command) => this.onCommand?.(command),
+        );
+      } catch (error) {
+        this.onCommandError?.(error);
+      }
+    }
     this.playing = true;
     this.schedule();
     await this.startClock(project, startTick);
@@ -202,6 +238,7 @@ export class AudioEngine {
   private schedule() {
     if (!this.playing || !this.context || !this.project || !this.master) return;
     const now = this.context.currentTime;
+    this.commandPlayback?.schedule(now, now + 0.15);
     const elapsed = now - this.origin;
     if (elapsed >= this.duration && !this.loop) {
       this.stop();
@@ -343,8 +380,54 @@ export class AudioEngine {
     await this.unlock();
     if (request !== this.generation) return;
     await this.instrument!.audition(note, gain, track, project);
+    if (this.onCommand) {
+      const channel = track?.drums ? 10 : (track?.channel ?? 0) + 1;
+      const performance = project ? new PerformanceMap(project) : undefined;
+      const audioTime = this.context!.currentTime;
+      const emit = (fields: Partial<IAudioCommand>) =>
+        this.onCommand?.(
+          musicalCommand({
+            channel,
+            audioTime,
+            startAt:
+              globalThis.performance.now() +
+              ((fields.audioTime ?? audioTime) - audioTime) * 1000,
+            ...fields,
+          }),
+        );
+      const program =
+        performance?.program(note.trackId, note.start) ?? track?.program ?? 0;
+      emit({ type: PROGRAM_CHANGE, number: program, value: program });
+      emit({
+        type: PITCH_BEND,
+        value:
+          (performance?.pitch(note.trackId, note.start, note.start)[0].value ??
+            0) + 8192,
+      });
+      emit({
+        type: NOTE_ON,
+        number: note.pitch,
+        velocity: Math.round(note.velocity * 127),
+      });
+      emit({
+        type: NOTE_OFF,
+        number: note.pitch,
+        velocity: 0,
+        audioTime: audioTime + 0.22,
+      });
+    }
   }
   private stopVoices() {
+    if (this.commandPlayback)
+      this.commandPlayback.stop(this.context?.currentTime ?? 0);
+    else
+      this.onCommand?.(
+        musicalCommand({
+          type: PLAYBACK_STOP,
+          audioTime: this.context?.currentTime ?? 0,
+        }),
+      );
+    this.commandPlayback = undefined;
     this.instrument?.silence();
     for (const voice of this.clickVoices) {
       try {
@@ -362,7 +445,10 @@ export class AudioEngine {
     if (this.workerUrl) URL.revokeObjectURL(this.workerUrl);
     this.instrument?.dispose();
     this.analysis?.dispose();
-    void this.context?.close();
+    this.context?.removeEventListener?.("statechange", this.stateChanged);
+    this.master?.disconnect();
+    this.output?.disconnect();
+    if (this.ownsEnvironment) this.environment.dispose();
   }
 }
 

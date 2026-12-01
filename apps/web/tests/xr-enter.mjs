@@ -1,7 +1,10 @@
 // Enter through the actual app button because the app deliberately does not auto-offer VR.
 export default async function run({ frame }) {
   await frame.waitForFunction(
-    () => !document.querySelector("#enter-vr")?.disabled,
+    () =>
+      !(document.querySelector("xr-daw")?.shadowRoot ?? document).querySelector(
+        "#enter-vr",
+      )?.disabled,
   );
   if (
     !(await frame.evaluate(() => !!window.FRAMEWORK_MCP_RUNTIME?.world.session))
