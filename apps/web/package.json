@@ -31,7 +31,7 @@
     "test:ar": "iwsdk browser run tests/xr-ar.mjs"
   },
   "dependencies": {
-    "@iwsdk/core": "1.1.0",
+    "@iwsdk/core": "1.2.0",
     "@pmndrs/pointer-events": "6.6.32",
     "@pmndrs/uikit": "1.0.78",
     "@pmndrs/uikit-horizon": "1.0.78",
@@ -43,13 +43,13 @@
     "webmidi": "^3.3.1"
   },
   "devDependencies": {
-    "@iwsdk/cli": "1.1.0",
-    "@iwsdk/vite-plugin-dev": "1.1.0",
+    "@iwsdk/cli": "1.2.0",
+    "@iwsdk/vite-plugin-dev": "1.2.0",
     "@types/node": "^26.6.11",
-    "@types/three": "~0.185.4",
+    "@types/three": "~0.187.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^7.3.8",
+    "vite": "^8.4.1",
     "vite-plugin-static-copy": "^4.1.1"
   },
   "engines": {
