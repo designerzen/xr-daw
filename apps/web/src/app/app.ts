@@ -316,10 +316,11 @@ export async function mountApp(
     signal.throwIfAborted();
     const session = new Session(initial, options);
     cleanup.push(() => session.dispose());
-    const world = await World.create(
-      element<HTMLDivElement>("scene-container"),
-      projectOptions,
-    );
+    // IWSDK's relative scene URL would resolve against the host page.
+    const world = await World.create(element<HTMLDivElement>("scene-container"), {
+      ...projectOptions,
+      level: assetUrl("scenes/main.iwsdk.scene.json"),
+    });
     if (signal.aborted) {
       world.destroy();
       signal.throwIfAborted();
