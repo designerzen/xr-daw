@@ -46,7 +46,7 @@
     "@iwsdk/cli": "1.2.0",
     "@iwsdk/vite-plugin-dev": "1.2.0",
     "@types/node": "^26.6.11",
-    "@types/three": "~0.187.0",
+    "@types/three": "~0.185.4",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
